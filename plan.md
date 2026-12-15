@@ -10,11 +10,13 @@
 
 ```text
 ERP/
+├── README.md                       # Root project overview & quick start
 ├── plan.md                         # Master architecture & module-by-module plan
 ├── .gitignore
 ├── package.json                    # Root scripts (concurrent dev, lint, test)
 │
 ├── server/                         # Express + Node.js + MongoDB API
+│   ├── README.md                   # Backend architecture, env vars & API docs
 │   ├── package.json
 │   ├── .env.example
 │   ├── src/
@@ -59,6 +61,7 @@ ERP/
 │   └── tests/                      # Unit & API integration tests (Vitest/Supertest)
 │
 └── client/                         # React + Vite + Tailwind CSS Frontend
+    ├── README.md                   # Frontend architecture, proxy & UI docs
     ├── package.json
     ├── index.html
     ├── src/
