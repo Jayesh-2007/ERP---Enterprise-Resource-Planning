@@ -16,12 +16,30 @@ server/
 │   ├── config/
 │   │   ├── env.js            # Zod-validated environment config
 │   │   └── db.js             # Mongoose connection, health status & runInTransaction helper
+│   ├── constants/
+│   │   └── roles.js          # Role presets, module access levels & field-permission matrix
 │   ├── middleware/
-│   │   └── error.middleware.js # AppError class, notFoundHandler (404), errorHandler
-│   └── routes/
-│       └── health.routes.js  # GET /api/v1/health
+│   │   ├── auth.middleware.js     # Bearer JWT verification (requireAuth)
+│   │   ├── rbac.middleware.js     # requireSystemAdmin & requireModuleAccess
+│   │   ├── validate.middleware.js # Zod request validation wrapper
+│   │   └── error.middleware.js    # AppError class, notFoundHandler (404), errorHandler
+│   ├── models/
+│   │   └── User.js           # User schema with moduleAccess & fieldPermissions
+│   ├── services/
+│   │   ├── auth.service.js   # Signup rules, login, immutable-email/position profile updates
+│   │   └── user.service.js   # Admin user search, position & permission management
+│   ├── controllers/
+│   │   ├── auth.controller.js
+│   │   └── user.controller.js
+│   ├── routes/
+│   │   ├── health.routes.js  # GET /api/v1/health
+│   │   ├── auth.routes.js    # /api/v1/auth/*
+│   │   └── user.routes.js    # /api/v1/users/* (System Admin only)
+│   └── seed/
+│       └── seedUsers.js      # Seeds sysadmin + sample Sales/Purchase/Manufacturing users
 └── tests/
-    └── health.test.js        # Vitest + Supertest integration tests
+    ├── health.test.js        # Health & 404 tests
+    └── auth-rbac.test.js     # Signup, login, profile immutability & RBAC matrix tests
 ```
 
 ---
@@ -56,14 +74,31 @@ Base URL: `/api/v1`
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/health` | Public | Returns `{ ok, service, db: { state, readyState, name }, timestamp }` |
 
-*(New endpoints will be documented here as Modules 1–8 are implemented.)*
+### Authentication & Profile (Module 1)
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/signup` | Public | Register System User (6–12 char unique `loginId`, unique `email`, password >8 chars w/ upper, lower, special) |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate by `loginId`, `password`, and optional `loginAs` (`system_user` \| `system_admin`) |
+| `GET` | `/api/v1/auth/me` | Bearer JWT | Return current user profile & permissions |
+| `PATCH` | `/api/v1/auth/profile` | Bearer JWT | Update `name`, `address`, `mobileNumber`, `avatarDataUrl` (`email` & `position` remain immutable) |
+
+### User Management & RBAC (Module 1 — System Administrator Only)
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/users` | System Admin | List/search users (`?search=`) |
+| `GET` | `/api/v1/users/:id` | System Admin | Fetch single user details & permissions |
+| `PATCH` | `/api/v1/users/:id` | System Admin | Update user `position`, `roleType`, `moduleAccess`, and `fieldPermissions` |
+| `GET` | `/api/v1/users/meta/roles` | System Admin | Retrieve role presets, module keys & default field permission matrix |
 
 ---
 
 ## Scripts & Testing
 
 ```bash
-npm --prefix server run dev     # Start server with Node --watch
-npm --prefix server start       # Start server in production mode
-npm --prefix server test        # Run Vitest + Supertest suite
+npm --prefix server run dev         # Start server with Node --watch
+npm --prefix server start           # Start server in production mode
+npm --prefix server run seed:users  # Seed System Admin & demo users
+npm --prefix server test            # Run Vitest + Supertest suite
 ```

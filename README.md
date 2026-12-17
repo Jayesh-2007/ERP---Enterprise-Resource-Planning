@@ -17,9 +17,9 @@ A modular **Mini ERP: From Demand to Delivery** application built on the **MERN 
 | Layer | Technology |
 | :--- | :--- |
 | **Database** | MongoDB + Mongoose (`v8`) |
-| **Backend** | Node.js (`v24+`), Express.js (`v4`), Zod, Helmet, Morgan |
+| **Backend** | Node.js (`v24+`), Express.js (`v4`), JWT (`jsonwebtoken`), `bcryptjs`, Zod, Helmet, Morgan |
 | **Frontend** | React (`v19`), Vite (`v6`), Tailwind CSS (`v4`), TanStack Query, React Router, Lucide Icons |
-| **Testing** | Vitest + Supertest |
+| **Testing** | Vitest + Supertest + `mongodb-memory-server` |
 
 ---
 
@@ -42,7 +42,11 @@ Copy `server/.env.example` to `server/.env` and update values if needed:
 cp server/.env.example server/.env
 ```
 
-### 4. Run Both Servers
+### 4. Seed Default Users & Run Both Servers
+Seed the System Administrator & demo ERP users (requires MongoDB running locally):
+```bash
+npm --prefix server run seed:users
+```
 From the root `ERP/` directory:
 ```bash
 npm run dev
@@ -63,8 +67,8 @@ npm run build   # Builds production bundle in client/dist/
 | Module | Status | Description |
 | :--- | :--- | :--- |
 | **Module 0** | Completed | Monorepo scaffolding, Express health API, React/Tailwind shell, GitHub setup |
-| **Module 1** | Next | Authentication & Role-Based Access Rights (RBAC) |
-| **Module 2** | Planned | Products, MTS/MTO Procurement Config & Stock Ledger |
+| **Module 1** | Completed | Auth (Login/Signup/Profile), System Admin User Management & RBAC Matrix |
+| **Module 2** | Next | Products, MTS/MTO Procurement Config & Stock Ledger |
 | **Module 3** | Planned | Work Centers & Bill of Materials (BoM) |
 | **Module 4** | Planned | Purchase Orders & Vendor Receiving |
 | **Module 5** | Planned | Sales Orders & Automated Procurement Engine (MTS / MTO) |

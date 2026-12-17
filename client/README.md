@@ -13,13 +13,23 @@ client/
 ├── vite.config.js            # Vite + React + Tailwind v4 + /api proxy to :5000
 └── src/
     ├── main.jsx              # Root mount with QueryClientProvider
-    ├── App.jsx               # Root page rendering AppShell & Module Build Tracker
+    ├── App.jsx               # React Router routes, ProtectedRoute, AdminRoute & Module Tracker
     ├── index.css             # Tailwind CSS v4 entry (@import "tailwindcss";)
     ├── api/
-    │   └── client.js         # Shared Axios instance (baseURL: /api/v1) & fetchHealth()
-    └── components/
-        └── layout/
-            └── AppShell.jsx  # Sidebar navigation, top header, and live API/DB status pill
+    │   ├── client.js         # Shared Axios instance (/api/v1) + Bearer token interceptor
+    │   ├── auth.js           # signupApi, loginApi, fetchMeApi, updateProfileApi
+    │   └── users.js          # listUsersApi, getUserApi, updateUserAccessApi, fetchRolesMetaApi
+    ├── context/
+    │   └── AuthContext.jsx   # Session state, JWT persistence & canAccessModule() helper
+    ├── components/
+    │   └── layout/
+    │       └── AppShell.jsx  # Top bar (Hamburger Master Menu, Logo pill, User Avatar menu)
+    └── pages/
+        └── auth/
+            ├── LoginPage.jsx       # System User / System Admin login switcher & demo shortcuts
+            ├── SignUpPage.jsx      # Sign up with live Login ID & password rule validation
+            ├── ProfilePage.jsx     # User Login Detail Management (photo + editable contact info)
+            └── AdminUsersPage.jsx  # Admin User list/kanban + Module & Field Access Matrix
 ```
 
 ---
@@ -32,6 +42,19 @@ client/
 
 ---
 
+## Routes & Access Control (Module 1)
+
+| Route | Guard | Description |
+| :--- | :--- | :--- |
+| `/login` | Public | Login as System User or System Administrator |
+| `/signup` | Public | System User self-registration with password strength validation |
+| `/` | `ProtectedRoute` | App Dashboard & accessible module overview |
+| `/profile` | `ProtectedRoute` | User Login Detail Management (Email & Position read-only) |
+| `/admin/users` | `ProtectedRoute` + `AdminRoute` | System Administrator Dashboard & User Management Form View (`Sales`, `Purchase`, `Manufacturing`, `Product` field tabs) |
+| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 2–7 |
+
+---
+
 ## Scripts
 
 ```bash
@@ -39,5 +62,3 @@ npm --prefix client run dev      # Start Vite dev server on http://localhost:517
 npm --prefix client run build    # Create production bundle in client/dist/
 npm --prefix client run preview  # Preview production build locally
 ```
-
-*(Pages, auth context, RBAC guards, and UI components will be documented here as Modules 1–8 are built.)*

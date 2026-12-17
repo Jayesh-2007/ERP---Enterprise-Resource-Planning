@@ -6,19 +6,23 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "seed:users": "node src/seed/seedUsers.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.5",
     "morgan": "^1.10.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^12.0.0",
     "supertest": "^7.0.0",
     "vitest": "^3.0.5"
   }
