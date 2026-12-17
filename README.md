@@ -42,10 +42,11 @@ Copy `server/.env.example` to `server/.env` and update values if needed:
 cp server/.env.example server/.env
 ```
 
-### 4. Seed Default Users & Run Both Servers
-Seed the System Administrator & demo ERP users (requires MongoDB running locally):
+### 4. Seed Default Users & Sample Products, Then Run Both Servers
+Seed the System Administrator, demo ERP users, and Shiv Furniture Works sample products (requires MongoDB running locally):
 ```bash
 npm --prefix server run seed:users
+npm --prefix server run seed:products
 ```
 From the root `ERP/` directory:
 ```bash
@@ -68,8 +69,8 @@ npm run build   # Builds production bundle in client/dist/
 | :--- | :--- | :--- |
 | **Module 0** | Completed | Monorepo scaffolding, Express health API, React/Tailwind shell, GitHub setup |
 | **Module 1** | Completed | Auth (Login/Signup/Profile), System Admin User Management & RBAC Matrix |
-| **Module 2** | Next | Products, MTS/MTO Procurement Config & Stock Ledger |
-| **Module 3** | Planned | Work Centers & Bill of Materials (BoM) |
+| **Module 2** | Completed | Products, MTS/MTO Procurement Config & Stock Ledger |
+| **Module 3** | Next | Work Centers & Bill of Materials (BoM) |
 | **Module 4** | Planned | Purchase Orders & Vendor Receiving |
 | **Module 5** | Planned | Sales Orders & Automated Procurement Engine (MTS / MTO) |
 | **Module 6** | Planned | Manufacturing Orders (MO) & Shop-Floor Work Orders |

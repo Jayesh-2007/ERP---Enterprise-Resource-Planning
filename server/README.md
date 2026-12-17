@@ -24,22 +24,31 @@ server/
 │   │   ├── validate.middleware.js # Zod request validation wrapper
 │   │   └── error.middleware.js    # AppError class, notFoundHandler (404), errorHandler
 │   ├── models/
-│   │   └── User.js           # User schema with moduleAccess & fieldPermissions
+│   │   ├── Counter.js        # Sequential ERP reference counter (PROD-, BOM-, PO-, SO-, MO-)
+│   │   ├── User.js           # User schema with moduleAccess & fieldPermissions
+│   │   ├── Product.js        # Central inventory model (On Hand, Reserved, Free To Use, MTS/MTO)
+│   │   └── StockLedger.js    # Immutable inventory movement history
 │   ├── services/
-│   │   ├── auth.service.js   # Signup rules, login, immutable-email/position profile updates
-│   │   └── user.service.js   # Admin user search, position & permission management
+│   │   ├── auth.service.js      # Signup rules, login, immutable-email/position profile updates
+│   │   ├── user.service.js      # Admin user search, position & permission management
+│   │   ├── inventory.service.js # Atomic adjustOnHand, reserveAvailableStock, release, consume
+│   │   └── product.service.js   # Product CRUD, Procure on Demand validation & ledger queries
 │   ├── controllers/
 │   │   ├── auth.controller.js
-│   │   └── user.controller.js
+│   │   ├── user.controller.js
+│   │   └── product.controller.js
 │   ├── routes/
 │   │   ├── health.routes.js  # GET /api/v1/health
 │   │   ├── auth.routes.js    # /api/v1/auth/*
-│   │   └── user.routes.js    # /api/v1/users/* (System Admin only)
+│   │   ├── user.routes.js    # /api/v1/users/* (System Admin only)
+│   │   └── product.routes.js # /api/v1/products/* (RBAC guarded)
 │   └── seed/
-│       └── seedUsers.js      # Seeds sysadmin + sample Sales/Purchase/Manufacturing users
+│       ├── seedUsers.js      # Seeds sysadmin + sample Sales/Purchase/Manufacturing users
+│       └── seedProducts.js   # Seeds Shiv Furniture Works finished goods & raw materials
 └── tests/
-    ├── health.test.js        # Health & 404 tests
-    └── auth-rbac.test.js     # Signup, login, profile immutability & RBAC matrix tests
+    ├── health.test.js              # Health & 404 tests
+    ├── auth-rbac.test.js           # Signup, login, profile immutability & RBAC matrix tests
+    └── products-inventory.test.js  # Sequential refs, MTS/MTO rules, concurrency & StockLedger tests
 ```
 
 ---
@@ -92,13 +101,27 @@ Base URL: `/api/v1`
 | `PATCH` | `/api/v1/users/:id` | System Admin | Update user `position`, `roleType`, `moduleAccess`, and `fieldPermissions` |
 | `GET` | `/api/v1/users/meta/roles` | System Admin | Retrieve role presets, module keys & default field permission matrix |
 
+### Products & Stock Ledger (Module 2 — RBAC `product`)
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/products` | `product:view` | List/search products (`?search=&strategy=MTS\|MTO`) |
+| `GET` | `/api/v1/products/:id` | `product:view` | Fetch product with virtual `freeToUseQty` & `procurementStrategy` |
+| `POST` | `/api/v1/products` | `product:create` | Create product, auto-generate `PROD-XXXXXX`, log `OPENING_STOCK` |
+| `PATCH` | `/api/v1/products/:id` | `product:edit` | Update product details / MTO config / On-Hand (logged to Stock Ledger) |
+| `POST` | `/api/v1/products/:id/adjust-stock` | `product:edit` | Manual `+`/`-` stock adjustment with reason note |
+| `GET` | `/api/v1/products/:id/ledger` | `product:view` | Fetch product's Stock Ledger movement history |
+| `GET` | `/api/v1/products/ledger/recent` | `product:view` | Fetch latest 50 stock movements across all products |
+| `DELETE` | `/api/v1/products/:id` | `product:delete` | Soft-delete product (blocked if `reservedQty > 0`) |
+
 ---
 
 ## Scripts & Testing
 
 ```bash
-npm --prefix server run dev         # Start server with Node --watch
-npm --prefix server start           # Start server in production mode
-npm --prefix server run seed:users  # Seed System Admin & demo users
-npm --prefix server test            # Run Vitest + Supertest suite
+npm --prefix server run dev            # Start server with Node --watch
+npm --prefix server start              # Start server in production mode
+npm --prefix server run seed:users     # Seed System Admin & demo users
+npm --prefix server run seed:products  # Seed Shiv Furniture Works products
+npm --prefix server test               # Run Vitest + Supertest suite
 ```
