@@ -18,18 +18,21 @@ client/
     ├── api/
     │   ├── client.js         # Shared Axios instance (/api/v1) + Bearer token interceptor
     │   ├── auth.js           # signupApi, loginApi, fetchMeApi, updateProfileApi
-    │   └── users.js          # listUsersApi, getUserApi, updateUserAccessApi, fetchRolesMetaApi
+    │   ├── users.js          # listUsersApi, getUserApi, updateUserAccessApi, fetchRolesMetaApi
+    │   └── products.js       # Product CRUD, stock adjustments & Stock Ledger queries
     ├── context/
     │   └── AuthContext.jsx   # Session state, JWT persistence & canAccessModule() helper
     ├── components/
     │   └── layout/
     │       └── AppShell.jsx  # Top bar (Hamburger Master Menu, Logo pill, User Avatar menu)
     └── pages/
-        └── auth/
-            ├── LoginPage.jsx       # System User / System Admin login switcher & demo shortcuts
-            ├── SignUpPage.jsx      # Sign up with live Login ID & password rule validation
-            ├── ProfilePage.jsx     # User Login Detail Management (photo + editable contact info)
-            └── AdminUsersPage.jsx  # Admin User list/kanban + Module & Field Access Matrix
+        ├── auth/
+        │   ├── LoginPage.jsx       # System User / System Admin login switcher & demo shortcuts
+        │   ├── SignUpPage.jsx      # Sign up with live Login ID & password rule validation
+        │   ├── ProfilePage.jsx     # User Login Detail Management (photo + editable contact info)
+        │   └── AdminUsersPage.jsx  # Admin User list/kanban + Module & Field Access Matrix
+        └── products/
+            └── ProductsPage.jsx    # Products List/Kanban, Product Form (MTO/MTS) & Stock Ledger Drawer
 ```
 
 ---
@@ -51,7 +54,8 @@ client/
 | `/` | `ProtectedRoute` | App Dashboard & accessible module overview |
 | `/profile` | `ProtectedRoute` | User Login Detail Management (Email & Position read-only) |
 | `/admin/users` | `ProtectedRoute` + `AdminRoute` | System Administrator Dashboard & User Management Form View (`Sales`, `Purchase`, `Manufacturing`, `Product` field tabs) |
-| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 2–7 |
+| `/products` | `ProtectedRoute` | Products List/Kanban View, Product Form View (MTS/MTO setup) & Stock Ledger Drawer |
+| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 3–7 |
 
 ---
 

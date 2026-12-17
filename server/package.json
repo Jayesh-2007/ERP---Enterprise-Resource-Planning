@@ -7,6 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:users": "node src/seed/seedUsers.js",
+    "seed:products": "node src/seed/seedProducts.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
