@@ -47,6 +47,7 @@ Seed the System Administrator, demo ERP users, and Shiv Furniture Works sample p
 ```bash
 npm --prefix server run seed:users
 npm --prefix server run seed:products
+npm --prefix server run seed:boms
 ```
 From the root `ERP/` directory:
 ```bash
@@ -70,8 +71,8 @@ npm run build   # Builds production bundle in client/dist/
 | **Module 0** | Completed | Monorepo scaffolding, Express health API, React/Tailwind shell, GitHub setup |
 | **Module 1** | Completed | Auth (Login/Signup/Profile), System Admin User Management & RBAC Matrix |
 | **Module 2** | Completed | Products, MTS/MTO Procurement Config & Stock Ledger |
-| **Module 3** | Next | Work Centers & Bill of Materials (BoM) |
-| **Module 4** | Planned | Purchase Orders & Vendor Receiving |
+| **Module 3** | Completed | Work Centers & Bill of Materials (BoM) |
+| **Module 4** | Next | Purchase Orders & Vendor Receiving |
 | **Module 5** | Planned | Sales Orders & Automated Procurement Engine (MTS / MTO) |
 | **Module 6** | Planned | Manufacturing Orders (MO) & Shop-Floor Work Orders |
 | **Module 7** | Planned | Audit Logs & Demand-to-Delivery Traceability |

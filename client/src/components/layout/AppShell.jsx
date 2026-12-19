@@ -24,7 +24,7 @@ const MASTER_MENU_ITEMS = [
   { label: 'Sale Orders', to: '/modules/sales', icon: ShoppingCart, module: 'sales' },
   { label: 'Purchase Orders', to: '/modules/purchase', icon: Truck, module: 'purchase' },
   { label: 'Manufacturing Orders', to: '/modules/manufacturing', icon: Factory, module: 'manufacturing' },
-  { label: 'Bills of Materials', to: '/modules/bom', icon: Layers, module: 'bom' },
+  { label: 'Bills of Materials', to: '/boms', icon: Layers, module: 'bom' },
   { label: 'Products', to: '/products', icon: Package, module: 'product' },
   { label: 'Audit Logs', to: '/modules/audit-logs', icon: FileText, module: 'auditLogs' },
 ];
