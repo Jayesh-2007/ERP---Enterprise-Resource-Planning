@@ -29,36 +29,46 @@ server/
 │   │   ├── Product.js        # Central inventory model (On Hand, Reserved, Free To Use, MTS/MTO)
 │   │   ├── StockLedger.js    # Immutable inventory movement history
 │   │   ├── WorkCenter.js     # Physical factory locations (Assembly Line, Paint Floor, Packing)
-│   │   └── Bom.js            # Bill of Materials (components, operations, durations)
+│   │   ├── Bom.js            # Bill of Materials (components, operations, durations)
+│   │   ├── Vendor.js         # Supplier directory (VND-XXXXXX)
+│   │   └── PurchaseOrder.js  # PO workflow (Draft -> Confirmed -> Partial/Full Received)
 │   ├── services/
-│   │   ├── auth.service.js       # Signup rules, login, immutable-email/position profile updates
+│   │   ├── auth.service.js       # Signup, login, profile updates & staff directory
 │   │   ├── user.service.js       # Admin user search, position & permission management
 │   │   ├── inventory.service.js  # Atomic adjustOnHand, reserveAvailableStock, release, consume
 │   │   ├── product.service.js    # Product CRUD, Procure on Demand validation & ledger queries
 │   │   ├── workCenter.service.js # Work Center CRUD & sequential WC- codes
-│   │   └── bom.service.js        # BoM CRUD, circular-dependency guard & cost/duration totals
+│   │   ├── bom.service.js        # BoM CRUD, circular-dependency guard & cost/duration totals
+│   │   ├── vendor.service.js     # Vendor CRUD & sequential VND- codes
+│   │   └── purchase.service.js   # PO workflow, partial/full receive & StockLedger updates
 │   ├── controllers/
 │   │   ├── auth.controller.js
 │   │   ├── user.controller.js
 │   │   ├── product.controller.js
 │   │   ├── workCenter.controller.js
-│   │   └── bom.controller.js
+│   │   ├── bom.controller.js
+│   │   ├── vendor.controller.js
+│   │   └── purchase.controller.js
 │   ├── routes/
 │   │   ├── health.routes.js     # GET /api/v1/health
 │   │   ├── auth.routes.js       # /api/v1/auth/*
 │   │   ├── user.routes.js       # /api/v1/users/* (System Admin only)
 │   │   ├── product.routes.js    # /api/v1/products/* (RBAC guarded)
 │   │   ├── workCenter.routes.js # /api/v1/work-centers/*
-│   │   └── bom.routes.js        # /api/v1/boms/*
+│   │   ├── bom.routes.js        # /api/v1/boms/*
+│   │   ├── vendor.routes.js     # /api/v1/vendors/*
+│   │   └── purchase.routes.js   # /api/v1/purchase-orders/*
 │   └── seed/
 │       ├── seedUsers.js      # Seeds sysadmin + sample Sales/Purchase/Manufacturing users
 │       ├── seedProducts.js   # Seeds Shiv Furniture Works finished goods & raw materials
-│       └── seedBoms.js       # Seeds Work Centers & Wooden Table / Dining Table BoMs
+│       ├── seedBoms.js       # Seeds Work Centers & Wooden Table / Dining Table BoMs
+│       └── seedPurchases.js  # Seeds Plastofact IN, ORM Metals & sample Purchase Orders
 └── tests/
     ├── health.test.js              # Health & 404 tests
     ├── auth-rbac.test.js           # Signup, login, profile immutability & RBAC matrix tests
     ├── products-inventory.test.js  # Sequential refs, MTS/MTO rules, concurrency & StockLedger tests
-    └── bom-workcenters.test.js     # Work Centers, BoM totals, circular dependency & RBAC tests
+    ├── bom-workcenters.test.js     # Work Centers, BoM totals, circular dependency & RBAC tests
+    └── purchases.test.js           # Vendor CRUD, PO state machine, partial/full receive & RBAC tests
 ```
 
 ---
@@ -100,6 +110,7 @@ Base URL: `/api/v1`
 | `POST` | `/api/v1/auth/signup` | Public | Register System User (6–12 char unique `loginId`, unique `email`, password >8 chars w/ upper, lower, special) |
 | `POST` | `/api/v1/auth/login` | Public | Authenticate by `loginId`, `password`, and optional `loginAs` (`system_user` \| `system_admin`) |
 | `GET` | `/api/v1/auth/me` | Bearer JWT | Return current user profile & permissions |
+| `GET` | `/api/v1/auth/staff` | Bearer JWT | Return lightweight active staff list for order assignees |
 | `PATCH` | `/api/v1/auth/profile` | Bearer JWT | Update `name`, `address`, `mobileNumber`, `avatarDataUrl` (`email` & `position` remain immutable) |
 
 ### User Management & RBAC (Module 1 — System Administrator Only)
@@ -138,15 +149,32 @@ Base URL: `/api/v1`
 | `PATCH` | `/api/v1/boms/:id` | `bom:edit` | Update BoM components/operations |
 | `DELETE` | `/api/v1/boms/:id` | `bom:delete` | Soft-delete BoM |
 
+### Vendors & Purchase Orders (Module 4 — RBAC `purchase`)
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/vendors` | `purchase\|product\|sales:view` | List/search active vendors |
+| `POST` | `/api/v1/vendors` | `purchase:create` | Create Vendor (`VND-XXXXXX`) |
+| `PATCH` | `/api/v1/vendors/:id` | `purchase:edit` | Update Vendor details |
+| `DELETE` | `/api/v1/vendors/:id` | `purchase:delete` | Soft-delete Vendor |
+| `GET` | `/api/v1/purchase-orders` | `purchase:view` | List/search POs (`?status=&mine=true`) |
+| `GET` | `/api/v1/purchase-orders/:id` | `purchase:view` | Fetch populated PO details |
+| `POST` | `/api/v1/purchase-orders` | `purchase:create` | Create `Draft` PO (`PO-XXXXXX`) |
+| `PATCH` | `/api/v1/purchase-orders/:id` | `purchase:edit` | Edit `Draft` PO |
+| `POST` | `/api/v1/purchase-orders/:id/confirm` | `purchase:approve` | Confirm PO (`Draft -> Confirmed`) |
+| `POST` | `/api/v1/purchase-orders/:id/receive` | `purchase:edit` | Receive partial/full goods (`+OnHand` & `PURCHASE_RECEIVE` ledger) |
+| `POST` | `/api/v1/purchase-orders/:id/cancel` | `purchase:approve` | Cancel `Draft` or `Confirmed` PO |
+
 ---
 
 ## Scripts & Testing
 
 ```bash
-npm --prefix server run dev            # Start server with Node --watch
-npm --prefix server start              # Start server in production mode
-npm --prefix server run seed:users     # Seed System Admin & demo users
-npm --prefix server run seed:products  # Seed Shiv Furniture Works products
-npm --prefix server run seed:boms      # Seed Work Centers & sample furniture BoMs
-npm --prefix server test               # Run Vitest + Supertest suite
+npm --prefix server run dev             # Start server with Node --watch
+npm --prefix server start               # Start server in production mode
+npm --prefix server run seed:users      # Seed System Admin & demo users
+npm --prefix server run seed:products   # Seed Shiv Furniture Works products
+npm --prefix server run seed:boms       # Seed Work Centers & sample furniture BoMs
+npm --prefix server run seed:purchases  # Seed Vendors & sample Purchase Orders
+npm --prefix server test                # Run Vitest + Supertest suite
 ```

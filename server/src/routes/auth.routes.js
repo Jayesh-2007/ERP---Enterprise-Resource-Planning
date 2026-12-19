@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  listStaffController,
   loginController,
   meController,
   signupController,
@@ -18,6 +19,7 @@ const router = Router();
 router.post('/signup', validateRequest(signupSchema), signupController);
 router.post('/login', validateRequest(loginSchema), loginController);
 router.get('/me', requireAuth, meController);
+router.get('/staff', requireAuth, listStaffController);
 router.patch(
   '/profile',
   requireAuth,

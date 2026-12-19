@@ -134,3 +134,12 @@ export async function updateOwnProfile(userId, updates) {
 
   return updated.toSafeObject();
 }
+
+/**
+ * Lightweight active staff list for order assignee/responsible dropdowns.
+ */
+export async function listStaffDirectory() {
+  return User.find({ isActive: true })
+    .select('_id loginId name position')
+    .sort({ name: 1 });
+}
