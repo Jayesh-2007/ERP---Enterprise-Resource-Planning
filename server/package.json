@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "seed:users": "node src/seed/seedUsers.js",
     "seed:products": "node src/seed/seedProducts.js",
+    "seed:boms": "node src/seed/seedBoms.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },

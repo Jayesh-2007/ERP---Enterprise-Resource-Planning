@@ -46,3 +46,32 @@ export function requireModuleAccess(moduleName, action = 'view') {
     return next();
   };
 }
+
+/**
+ * Allow access if user satisfies the given action in ANY of the listed modules.
+ */
+export function requireAnyModuleAccess(moduleNames = [], action = 'view') {
+  return (req, _res, next) => {
+    if (!req.user) {
+      return next(new AppError('Authentication required', 401));
+    }
+    if (req.user.roleType === ROLE_TYPES.SYSTEM_ADMIN) {
+      return next();
+    }
+
+    const allowed = moduleNames.some((mod) => {
+      const perm = req.user.moduleAccess?.[mod];
+      if (!perm || perm.level === ACCESS_LEVELS.NONE) return false;
+      if (perm.level === ACCESS_LEVELS.ADMIN) return true;
+      return Boolean(perm.actions?.[action]);
+    });
+
+    if (!allowed) {
+      return next(
+        new AppError(`Permission denied: requires '${action}' in ${moduleNames.join(' or ')}`, 403)
+      );
+    }
+
+    return next();
+  };
+}

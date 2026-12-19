@@ -7,6 +7,8 @@ import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import productRoutes from './routes/product.routes.js';
+import workCenterRoutes from './routes/workCenter.routes.js';
+import bomRoutes from './routes/bom.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 
 export function createApp() {
@@ -29,6 +31,8 @@ export function createApp() {
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/users', userRoutes);
   app.use('/api/v1/products', productRoutes);
+  app.use('/api/v1/work-centers', workCenterRoutes);
+  app.use('/api/v1/boms', bomRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

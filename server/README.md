@@ -27,28 +27,38 @@ server/
 │   │   ├── Counter.js        # Sequential ERP reference counter (PROD-, BOM-, PO-, SO-, MO-)
 │   │   ├── User.js           # User schema with moduleAccess & fieldPermissions
 │   │   ├── Product.js        # Central inventory model (On Hand, Reserved, Free To Use, MTS/MTO)
-│   │   └── StockLedger.js    # Immutable inventory movement history
+│   │   ├── StockLedger.js    # Immutable inventory movement history
+│   │   ├── WorkCenter.js     # Physical factory locations (Assembly Line, Paint Floor, Packing)
+│   │   └── Bom.js            # Bill of Materials (components, operations, durations)
 │   ├── services/
-│   │   ├── auth.service.js      # Signup rules, login, immutable-email/position profile updates
-│   │   ├── user.service.js      # Admin user search, position & permission management
-│   │   ├── inventory.service.js # Atomic adjustOnHand, reserveAvailableStock, release, consume
-│   │   └── product.service.js   # Product CRUD, Procure on Demand validation & ledger queries
+│   │   ├── auth.service.js       # Signup rules, login, immutable-email/position profile updates
+│   │   ├── user.service.js       # Admin user search, position & permission management
+│   │   ├── inventory.service.js  # Atomic adjustOnHand, reserveAvailableStock, release, consume
+│   │   ├── product.service.js    # Product CRUD, Procure on Demand validation & ledger queries
+│   │   ├── workCenter.service.js # Work Center CRUD & sequential WC- codes
+│   │   └── bom.service.js        # BoM CRUD, circular-dependency guard & cost/duration totals
 │   ├── controllers/
 │   │   ├── auth.controller.js
 │   │   ├── user.controller.js
-│   │   └── product.controller.js
+│   │   ├── product.controller.js
+│   │   ├── workCenter.controller.js
+│   │   └── bom.controller.js
 │   ├── routes/
-│   │   ├── health.routes.js  # GET /api/v1/health
-│   │   ├── auth.routes.js    # /api/v1/auth/*
-│   │   ├── user.routes.js    # /api/v1/users/* (System Admin only)
-│   │   └── product.routes.js # /api/v1/products/* (RBAC guarded)
+│   │   ├── health.routes.js     # GET /api/v1/health
+│   │   ├── auth.routes.js       # /api/v1/auth/*
+│   │   ├── user.routes.js       # /api/v1/users/* (System Admin only)
+│   │   ├── product.routes.js    # /api/v1/products/* (RBAC guarded)
+│   │   ├── workCenter.routes.js # /api/v1/work-centers/*
+│   │   └── bom.routes.js        # /api/v1/boms/*
 │   └── seed/
 │       ├── seedUsers.js      # Seeds sysadmin + sample Sales/Purchase/Manufacturing users
-│       └── seedProducts.js   # Seeds Shiv Furniture Works finished goods & raw materials
+│       ├── seedProducts.js   # Seeds Shiv Furniture Works finished goods & raw materials
+│       └── seedBoms.js       # Seeds Work Centers & Wooden Table / Dining Table BoMs
 └── tests/
     ├── health.test.js              # Health & 404 tests
     ├── auth-rbac.test.js           # Signup, login, profile immutability & RBAC matrix tests
-    └── products-inventory.test.js  # Sequential refs, MTS/MTO rules, concurrency & StockLedger tests
+    ├── products-inventory.test.js  # Sequential refs, MTS/MTO rules, concurrency & StockLedger tests
+    └── bom-workcenters.test.js     # Work Centers, BoM totals, circular dependency & RBAC tests
 ```
 
 ---
@@ -114,6 +124,20 @@ Base URL: `/api/v1`
 | `GET` | `/api/v1/products/ledger/recent` | `product:view` | Fetch latest 50 stock movements across all products |
 | `DELETE` | `/api/v1/products/:id` | `product:delete` | Soft-delete product (blocked if `reservedQty > 0`) |
 
+### Work Centers & Bill of Materials (Module 3 — RBAC `bom`)
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/work-centers` | `bom\|manufacturing\|product:view` | List/search Work Centers |
+| `POST` | `/api/v1/work-centers` | `bom:create` | Create Work Center (`WC-XXXXXX`) |
+| `PATCH` | `/api/v1/work-centers/:id` | `bom:edit` | Update Work Center details |
+| `DELETE` | `/api/v1/work-centers/:id` | `bom:delete` | Soft-delete Work Center |
+| `GET` | `/api/v1/boms` | `bom\|manufacturing\|product:view` | List/search BoMs with computed duration & cost |
+| `GET` | `/api/v1/boms/:id` | `bom\|manufacturing\|product:view` | Fetch populated BoM details |
+| `POST` | `/api/v1/boms` | `bom:create` | Create BoM (`BOM-XXXXXX`, `<=8` char ref, circular check) |
+| `PATCH` | `/api/v1/boms/:id` | `bom:edit` | Update BoM components/operations |
+| `DELETE` | `/api/v1/boms/:id` | `bom:delete` | Soft-delete BoM |
+
 ---
 
 ## Scripts & Testing
@@ -123,5 +147,6 @@ npm --prefix server run dev            # Start server with Node --watch
 npm --prefix server start              # Start server in production mode
 npm --prefix server run seed:users     # Seed System Admin & demo users
 npm --prefix server run seed:products  # Seed Shiv Furniture Works products
+npm --prefix server run seed:boms      # Seed Work Centers & sample furniture BoMs
 npm --prefix server test               # Run Vitest + Supertest suite
 ```

@@ -19,7 +19,8 @@ client/
     │   ├── client.js         # Shared Axios instance (/api/v1) + Bearer token interceptor
     │   ├── auth.js           # signupApi, loginApi, fetchMeApi, updateProfileApi
     │   ├── users.js          # listUsersApi, getUserApi, updateUserAccessApi, fetchRolesMetaApi
-    │   └── products.js       # Product CRUD, stock adjustments & Stock Ledger queries
+    │   ├── products.js       # Product CRUD, stock adjustments & Stock Ledger queries
+    │   └── boms.js           # BoM & Work Center CRUD API helpers
     ├── context/
     │   └── AuthContext.jsx   # Session state, JWT persistence & canAccessModule() helper
     ├── components/
@@ -31,8 +32,10 @@ client/
         │   ├── SignUpPage.jsx      # Sign up with live Login ID & password rule validation
         │   ├── ProfilePage.jsx     # User Login Detail Management (photo + editable contact info)
         │   └── AdminUsersPage.jsx  # Admin User list/kanban + Module & Field Access Matrix
-        └── products/
-            └── ProductsPage.jsx    # Products List/Kanban, Product Form (MTO/MTS) & Stock Ledger Drawer
+        ├── products/
+        │   └── ProductsPage.jsx    # Products List/Kanban, Product Form (MTO/MTS) & Stock Ledger Drawer
+        └── bom/
+            └── BomsPage.jsx        # BoM List, Form (Components & Work Orders tabs) & Work Centers Drawer
 ```
 
 ---
@@ -55,7 +58,8 @@ client/
 | `/profile` | `ProtectedRoute` | User Login Detail Management (Email & Position read-only) |
 | `/admin/users` | `ProtectedRoute` + `AdminRoute` | System Administrator Dashboard & User Management Form View (`Sales`, `Purchase`, `Manufacturing`, `Product` field tabs) |
 | `/products` | `ProtectedRoute` | Products List/Kanban View, Product Form View (MTS/MTO setup) & Stock Ledger Drawer |
-| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 3–7 |
+| `/boms` | `ProtectedRoute` | Bills of Materials List/Form View (`Components` & `Work Orders` tabs) + Work Centers Drawer |
+| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 4–7 |
 
 ---
 
