@@ -1,4 +1,5 @@
 import {
+  listStaffDirectory,
   loginUser,
   signupUser,
   updateOwnProfile,
@@ -30,6 +31,15 @@ export async function updateProfileController(req, res, next) {
   try {
     const user = await updateOwnProfile(req.user._id, req.body);
     res.json({ ok: true, user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function listStaffController(_req, res, next) {
+  try {
+    const staff = await listStaffDirectory();
+    res.json({ ok: true, staff });
   } catch (error) {
     next(error);
   }

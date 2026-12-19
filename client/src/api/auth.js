@@ -19,3 +19,8 @@ export async function updateProfileApi(payload) {
   const { data } = await apiClient.patch('/auth/profile', payload);
   return data;
 }
+
+export async function fetchStaffApi() {
+  const { data } = await apiClient.get('/auth/staff');
+  return data;
+}

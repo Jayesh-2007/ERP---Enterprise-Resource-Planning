@@ -20,7 +20,8 @@ client/
     │   ├── auth.js           # signupApi, loginApi, fetchMeApi, updateProfileApi
     │   ├── users.js          # listUsersApi, getUserApi, updateUserAccessApi, fetchRolesMetaApi
     │   ├── products.js       # Product CRUD, stock adjustments & Stock Ledger queries
-    │   └── boms.js           # BoM & Work Center CRUD API helpers
+    │   ├── boms.js           # BoM & Work Center CRUD API helpers
+    │   └── purchases.js      # Vendor & Purchase Order workflow API helpers
     ├── context/
     │   └── AuthContext.jsx   # Session state, JWT persistence & canAccessModule() helper
     ├── components/
@@ -34,8 +35,10 @@ client/
         │   └── AdminUsersPage.jsx  # Admin User list/kanban + Module & Field Access Matrix
         ├── products/
         │   └── ProductsPage.jsx    # Products List/Kanban, Product Form (MTO/MTS) & Stock Ledger Drawer
-        └── bom/
-            └── BomsPage.jsx        # BoM List, Form (Components & Work Orders tabs) & Work Centers Drawer
+        ├── bom/
+        │   └── BomsPage.jsx        # BoM List, Form (Components & Work Orders tabs) & Work Centers Drawer
+        └── purchases/
+            └── PurchasesPage.jsx   # PO List/Kanban, PO Form, Receive Goods Modal & Vendors Drawer
 ```
 
 ---
@@ -59,7 +62,8 @@ client/
 | `/admin/users` | `ProtectedRoute` + `AdminRoute` | System Administrator Dashboard & User Management Form View (`Sales`, `Purchase`, `Manufacturing`, `Product` field tabs) |
 | `/products` | `ProtectedRoute` | Products List/Kanban View, Product Form View (MTS/MTO setup) & Stock Ledger Drawer |
 | `/boms` | `ProtectedRoute` | Bills of Materials List/Form View (`Components` & `Work Orders` tabs) + Work Centers Drawer |
-| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 4–7 |
+| `/purchases` | `ProtectedRoute` | Purchase Orders List/Kanban View, PO Form, Receive Modal & Vendors Drawer |
+| `/modules/:slug` | `ProtectedRoute` | Placeholder routes for upcoming Modules 5–7 |
 
 ---
 
